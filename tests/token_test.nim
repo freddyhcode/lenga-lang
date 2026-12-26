@@ -11,7 +11,7 @@ suite "tokens":
 
   test "$ de un token muestra tipo, valor y posición":
     let token = Token(kind: tkOperator, value: "+", line: 2, column: 5)
-    check $token == "tkOperator(+)@2:5"
+    check $token == "Token(kind: tkOperator, value: \"+\", line: 2, column: 5)"
 
   test "$ de un TokenKind usa el nombre del enum":
     check $tkLet == "tkLet"
