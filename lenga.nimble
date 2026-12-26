@@ -23,4 +23,5 @@ task debug, "Ejecuta el archivo de debug":
 task test, "Ejecuta todas las pruebas":
   exec "nim c -r --hints:off tests/token_test.nim"
   exec "nim c -r --hints:off tests/lexer_test.nim"
+  exec "nim c -r --hints:off tests/ast_test.nim"
 
