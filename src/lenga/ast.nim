@@ -148,3 +148,14 @@ proc `$`*(value: Lval): string =
   if value.kind == lkString:
     return value.sVal
   return repr(value)
+
+# Representación del AST en forma prefija: (fn cuadrado (x) (* x x))
+proc astRepr*(value: Lval): string =
+  if value.kind == lkList:
+    var parts: seq[string] = @[]
+    for item in value.listVal:
+      parts.add(astRepr(item))
+    return "(" & parts.join(" ") & ")"
+  if value.kind == lkString:
+    return repr(value)
+  return $value

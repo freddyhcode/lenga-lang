@@ -14,7 +14,7 @@ los ejemplos de este README describen el Lenga objetivo y se irán activando a
 medida que avance la implementación.
 
 - [x] Tokens y lexer
-- [ ] AST y parser
+- [x] AST y parser
 - [ ] Entorno, evaluador y closures
 - [ ] Biblioteca estándar
 - [ ] CLI y REPL
