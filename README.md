@@ -7,7 +7,18 @@ son inmutables y las funciones son valores de primera clase.
 Su extensión es `.len` y el repositorio del proyecto es
 [github.com/freddyhcode/lenga-lang](https://github.com/freddyhcode/lenga-lang).
 
-> Versión en desarrollo: `0.1.0-dev`.
+## Estado
+
+Versión en desarrollo (`0.1.0-dev`). Todavía no hay un intérprete ejecutable:
+los ejemplos de este README describen el Lenga objetivo y se irán activando a
+medida que avance la implementación.
+
+- [x] Tokens y lexer
+- [ ] AST y parser
+- [ ] Entorno, evaluador y closures
+- [ ] Biblioteca estándar
+- [ ] CLI y REPL
+- [ ] Ejemplos y pruebas de aceptación
 
 ## Sintaxis
 
