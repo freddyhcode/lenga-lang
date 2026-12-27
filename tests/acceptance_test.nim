@@ -42,10 +42,15 @@ suite "acceptance":
     ensureBinary()
     let version = runLenga(["--version"])
     check version.exitCode == 0
-    check version.output.strip() == "Lenga 0.1.0-dev"
+    check version.output.contains("lenga Versión 0.1.0-dev [")
+    check version.output.contains("Compilado: ")
+    check version.output.contains("Copyright (c) 2026 freddyhcode")
+    check version.output.contains("lenguaje funcional e inmutable escrito en Nim")
 
     let help = runLenga(["--help"])
     check help.exitCode == 0
+    check help.output.contains("lenga Versión 0.1.0-dev [")
+    check help.output.contains("Copyright (c) 2026 freddyhcode")
     check help.output.contains("Uso:")
     check help.output.contains("lenga archivo.len")
 

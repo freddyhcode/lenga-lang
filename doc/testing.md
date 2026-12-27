@@ -110,7 +110,11 @@ Resultado: 42
 [Suite] cli
   [OK] executeSource evalúa código
   [OK] executeSource propaga errores de Lenga
-Lenga — un pequeño lenguaje funcional e inmutable
+lenga Versión 0.1.0-dev [windows: amd64]
+Compilado: 2026-12-27
+Copyright (c) 2026 freddyhcode
+
+Un pequeño lenguaje funcional e inmutable escrito en Nim.
 
 Uso:
   lenga                        Inicia el REPL
@@ -121,7 +125,11 @@ Uso:
   lenga -e "código"            Ejecuta código directamente
   lenga --help                 Muestra esta ayuda
   lenga --version              Muestra la versión
-Lenga 0.1.0-dev
+lenga Versión 0.1.0-dev [windows: amd64]
+Compilado: 2026-12-27
+Copyright (c) 2026 freddyhcode
+
+Un pequeño lenguaje funcional e inmutable escrito en Nim.
   [OK] runCli muestra ayuda y versión sin error
 Error: opción desconocida: --no-existe
 Error: falta el código después de -e

@@ -11,8 +11,6 @@ import ./lenga/eval
 import ./repl/repl
 
 const HelpText* = """
-Lenga — un pequeño lenguaje funcional e inmutable
-
 Uso:
   lenga                        Inicia el REPL
   lenga archivo.len            Ejecuta un archivo
@@ -23,6 +21,20 @@ Uso:
   lenga --help                 Muestra esta ayuda
   lenga --version              Muestra la versión
 """
+
+# Muestra los datos del proyecto: versión, compilación, autoría y descripción
+proc printVersion*() =
+  echo LengaName, " Versión ", LengaVersion, " [", hostOS, ": ", hostCPU, "]"
+  echo "Compilado: ", CompileDate
+  echo "Copyright (c) 2026 ", LengaAuthor
+  echo ""
+  echo LengaDescription
+
+# Muestra la versión y la ayuda de las opciones del CLI
+proc printHelp*() =
+  printVersion()
+  echo ""
+  echo HelpText.strip()
 
 # Tokeniza, parsea y evalúa código fuente en un entorno dado
 proc executeSource*(source: string, env: Env): Lval =
@@ -61,10 +73,10 @@ proc runCli*(args: openArray[string]): int =
     let arg = args[i]
     case arg
     of "--help", "-h":
-      echo HelpText.strip()
+      printHelp()
       return 0
     of "--version", "-v":
-      echo "Lenga " & LengaVersion
+      printVersion()
       return 0
     of "--tokens":
       mode = "tokens"

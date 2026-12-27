@@ -246,7 +246,11 @@ La biblioteca es mínima y está disponible en el entorno global:
 ```console
 $ nimble release
 $ lenga --version
-Lenga 0.1.0-dev
+lenga Versión 0.1.0-dev [windows: amd64]
+Compilado: 2026-12-27
+Copyright (c) 2026 freddyhcode
+
+Un pequeño lenguaje funcional e inmutable escrito en Nim.
 $ lenga -e "(print (2 + 3))"
 5
 $ lenga -e "(10 + 5 * 2)" --ast
