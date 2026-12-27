@@ -346,7 +346,7 @@ Hasta luego.
 nimble test
 ```
 
-La explicación de cada suite, el conteo y una salida real de consola están en
+La salida real de consola de `nimble test` está en
 [doc/testing.md](doc/testing.md). La gramática y la semántica están en
 [doc/grammar.md](doc/grammar.md).
 
