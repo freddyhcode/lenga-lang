@@ -18,7 +18,7 @@ reales de consola.
 - [x] Entorno, evaluador y closures
 - [x] Biblioteca estándar
 - [x] CLI y REPL
-- [ ] Ejemplos y pruebas de aceptación
+- [x] Ejemplos y pruebas de aceptación
 
 ## Sintaxis
 
@@ -299,6 +299,42 @@ lenga>   (a + 5))
 
 Para salir: `(exit)` o Ctrl+C (en Unix, también Ctrl+D o fin de entrada). El
 REPL imprime el valor de cada expresión que no sea `nil`.
+
+## Ejemplos
+
+El ejemplo incluido es la calculadora de consola
+[`examples/calculadora.len`](examples/calculadora.len). Se ejecuta con:
+
+```bash
+lenga examples/calculadora.len
+```
+
+Pide una opción (`1` sumar, `2` restar, `3` multiplicar, `4` dividir, `0`
+salir) y luego dos números:
+
+```console
+$ lenga examples/calculadora.len
+
+--- Calculadora Lenga ---
+1) Sumar
+2) Restar
+3) Multiplicar
+4) Dividir
+0) Salir
+Elige una opción: 1
+Primer número: 6
+Segundo número: 7
+Resultado: 13.0
+
+--- Calculadora Lenga ---
+1) Sumar
+2) Restar
+3) Multiplicar
+4) Dividir
+0) Salir
+Elige una opción: 0
+Hasta luego.
+```
 
 ## Tests
 
