@@ -7,6 +7,7 @@ type
   BuiltinProc* = proc(args: seq[Lval]): Lval
 
 var builtinTable* = initTable[string, BuiltinProc]()
+var applyFunction*: proc(fn: Lval, args: seq[Lval]): Lval = nil
 
 # Registra una función integrada por nombre
 proc registerBuiltin*(name: string, fn: BuiltinProc) =
@@ -46,6 +47,11 @@ proc requireString(name: string, value: Lval) =
 proc requireBool(name: string, value: Lval) =
   if value.kind != lkBool:
     raise newLengaError(name & ": se esperaba un bool, pero se recibió " & typeName(value))
+
+# Exige que un valor sea una función (lambda o integrada)
+proc requireCallable(name: string, value: Lval) =
+  if value.kind != lkLambda and value.kind != lkBuiltin:
+    raise newLengaError(name & ": se esperaba una función, pero se recibió " & typeName(value))
 
 # Compara dos valores por igualdad estructural
 proc valuesEqual*(a, b: Lval): bool =
@@ -235,6 +241,35 @@ proc builtinPrepend(args: seq[Lval]): Lval =
     items.add(item)
   return newList(items)
 
+# Aplica una función a cada elemento de una lista y devuelve la lista nueva
+proc builtinMap(args: seq[Lval]): Lval =
+  requireArity("map", args, 2)
+  requireCallable("map", args[0])
+  requireList("map", args[1])
+  if applyFunction == nil:
+    raise newLengaError("map no está disponible sin el evaluador")
+  var items: seq[Lval] = @[]
+  for item in args[1].listVal:
+    var callArgs: seq[Lval] = @[item]
+    items.add(applyFunction(args[0], callArgs))
+  return newList(items)
+
+# Devuelve una lista nueva con los elementos que cumplen el predicado
+proc builtinFilter(args: seq[Lval]): Lval =
+  requireArity("filter", args, 2)
+  requireCallable("filter", args[0])
+  requireList("filter", args[1])
+  if applyFunction == nil:
+    raise newLengaError("filter no está disponible sin el evaluador")
+  var items: seq[Lval] = @[]
+  for item in args[1].listVal:
+    var callArgs: seq[Lval] = @[item]
+    let keep = applyFunction(args[0], callArgs)
+    requireBool("filter", keep)
+    if keep.bVal:
+      items.add(item)
+  return newList(items)
+
 # Devuelve la longitud de un string
 proc builtinStrlen(args: seq[Lval]): Lval =
   requireArity("strlen", args, 1)
@@ -296,6 +331,8 @@ proc registerCoreBuiltins() =
   registerBuiltin("rest", builtinRest)
   registerBuiltin("push", builtinPush)
   registerBuiltin("prepend", builtinPrepend)
+  registerBuiltin("map", builtinMap)
+  registerBuiltin("filter", builtinFilter)
   registerBuiltin("strlen", builtinStrlen)
   registerBuiltin("tostr", builtinTostr)
   registerBuiltin("print", builtinPrint)

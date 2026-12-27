@@ -103,6 +103,64 @@ proc evalDo(node: Lval, env: Env): Lval =
   let scope = child(env)
   return evalSequence(node.listVal[1 .. ^1], scope)
 
+# Evalúa && / and o || / or con cortocircuito y operandos estrictamente bool
+proc evalLogic(node: Lval, env: Env, isAnd: bool, opName: string): Lval =
+  if node.listVal.len != 3:
+    raise newLengaError("'" & opName & "' esperaba dos operandos", node.line, node.column)
+
+  let leftNode = node.listVal[1]
+  let left = eval(leftNode, env)
+  if left.kind != lkBool:
+    raise newLengaError("el operando de '" & opName & "' debe ser bool, pero se recibió " & typeName(left), leftNode.line, leftNode.column)
+  if isAnd and not left.bVal:
+    return newBool(false)
+  if not isAnd and left.bVal:
+    return newBool(true)
+
+  let rightNode = node.listVal[2]
+  let right = eval(rightNode, env)
+  if right.kind != lkBool:
+    raise newLengaError("el operando de '" & opName & "' debe ser bool, pero se recibió " & typeName(right), rightNode.line, rightNode.column)
+  return newBool(right.bVal)
+
+# Evalúa una bifurcación por patrones: (match valor [patrón resultado] ...)
+proc evalMatch(node: Lval, env: Env): Lval =
+  if node.listVal.len < 3:
+    raise newLengaError("'match' necesita un valor y al menos una cláusula", node.line, node.column)
+
+  let value = eval(node.listVal[1], env)
+  for i in 2 ..< node.listVal.len:
+    let clause = node.listVal[i]
+    if clause.kind != lkList or clause.listVal.len != 2:
+      raise newLengaError("cada cláusula de 'match' debe tener la forma [patrón: resultado]", clause.line, clause.column)
+    let pattern = clause.listVal[0]
+    if pattern.kind == lkSymbol and pattern.symVal == "else":
+      return eval(clause.listVal[1], env)
+    let patternValue = eval(pattern, env)
+    if valuesEqual(value, patternValue):
+      return eval(clause.listVal[1], env)
+  return newNil()
+
+# Evalúa una iteración: (for nombre lista cuerpo...)
+proc evalFor(node: Lval, env: Env): Lval =
+  if node.listVal.len < 4:
+    raise newLengaError("'for' necesita una variable, una lista y al menos una expresión de cuerpo", node.line, node.column)
+
+  let nameNode = node.listVal[1]
+  if nameNode.kind != lkSymbol:
+    raise newLengaError("'for' esperaba un nombre de variable", nameNode.line, nameNode.column)
+
+  let iterableNode = node.listVal[2]
+  let iterable = eval(iterableNode, env)
+  if iterable.kind != lkList:
+    raise newLengaError("'for' esperaba una lista, pero se recibió " & typeName(iterable), iterableNode.line, iterableNode.column)
+
+  for item in iterable.listVal:
+    let scope = child(env)
+    define(scope, nameNode.symVal, item)
+    discard evalSequence(node.listVal[3 .. ^1], scope)
+  return newNil()
+
 # Evalúa una expresión en un entorno y devuelve su valor
 proc eval*(node: Lval, env: Env): Lval =
   case node.kind
@@ -126,6 +184,10 @@ proc eval*(node: Lval, env: Env): Lval =
       of "fn": return evalFn(node, env)
       of "if": return evalIf(node, env)
       of "do": return evalDo(node, env)
+      of "&&", "and": return evalLogic(node, env, true, head.symVal)
+      of "||", "or": return evalLogic(node, env, false, head.symVal)
+      of "match": return evalMatch(node, env)
+      of "for": return evalFor(node, env)
       else: discard
 
     let fn = eval(head, env)
@@ -156,6 +218,8 @@ proc apply*(fn: Lval, args: seq[Lval]): Lval =
     return evalSequence(fn.body, local)
   else:
     raise newLengaError("no se puede llamar a un valor de tipo " & typeName(fn))
+
+builtins.applyFunction = apply
 
 # Evalúa todas las expresiones de un programa y devuelve el valor de la última
 proc evalProgram*(nodes: seq[Lval], env: Env): Lval =

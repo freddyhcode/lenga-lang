@@ -15,8 +15,8 @@ medida que avance la implementación.
 
 - [x] Tokens y lexer
 - [x] AST y parser
-- [ ] Entorno, evaluador y closures
-- [ ] Biblioteca estándar
+- [x] Entorno, evaluador y closures
+- [x] Biblioteca estándar
 - [ ] CLI y REPL
 - [ ] Ejemplos y pruebas de aceptación
 

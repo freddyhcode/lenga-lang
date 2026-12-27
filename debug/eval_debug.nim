@@ -29,3 +29,18 @@ proc debugEval*() =
   let closure = "(let crear: (fn (factor) (fn (x) (x * factor)))) (let doble: (crear 2)) (doble 21)"
   echo "  source: ", closure
   echo "  resultado = ", run(closure, env)
+  echo ""
+
+  let control = "(let estado: \"activo\") (match estado [\"activo\": \"en línea\"] [else: \"desconocido\"])"
+  echo "  source: ", control
+  echo "  resultado = ", run(control, env)
+  echo ""
+
+  let loop = "(for [nombre in [\"Ana\", \"Diana\"]] (print \"Hola, \" nombre \"!\"))"
+  echo "  source: ", loop
+  discard run(loop, env)
+  echo ""
+
+  let library = "(let numeros: [1, 2, 3, 4, 5]) (print (map (fn (x) (x * 2)) numeros)) (print (filter (fn (x) (x > 3)) numeros))"
+  echo "  source: ", library
+  discard run(library, env)

@@ -1,5 +1,6 @@
 import std/unittest
 import std/strutils
+import std/os
 import ../src/lenga/errors
 import ../src/lenga/lexer
 import ../src/lenga/ast
@@ -167,3 +168,70 @@ suite "eval":
     error = errorOf("(let [a: 1, a: 2] a)")
     check error != nil
     check error.msg.contains("no se puede redefinir 'a'")
+
+  test "&& y || cortocircuitan y exigen bool":
+    check run("((1 < 2) && (2 < 3))").bVal == true
+    check run("((1 > 2) || (2 < 3))").bVal == true
+    check run("(true and false)").bVal == false
+    check run("(false or true)").bVal == true
+    check run("((1 > 2) && (/ 1 0))").bVal == false
+    check run("((1 < 2) || (/ 1 0))").bVal == true
+
+    var error = errorOf("(1 && true)")
+    check error != nil
+    check error.msg.contains("debe ser bool")
+    error = errorOf("(true && 1)")
+    check error != nil
+    check error.msg.contains("debe ser bool")
+
+  test "match elige la primera cláusula que coincide":
+    check run("(match \"activo\" [\"activo\": 1] [\"inactivo\": 2] [else: 3])").iVal == 1
+    check run("(match \"otro\" [\"activo\": 1] [\"inactivo\": 2] [else: 3])").iVal == 3
+    check run("(match 2 [1: \"uno\"] [2: \"dos\"])").sVal == "dos"
+    check run("(match [1, 2] [[1, 2]: \"igual\"] [else: \"no\"])").sVal == "igual"
+    check run("(match 9 [1: \"uno\"])").kind == lkNil
+    check run("(match 1 [1: \"ok\"] [2: (/ 1 0)])").sVal == "ok"
+
+  test "for recorre la lista y devuelve nil":
+    let path = getTempDir() / "lenga_eval_for_test.txt"
+    if fileExists(path):
+      removeFile(path)
+    check run("(for [x in [1, 2, 3]] (writefile " & repr(newStr(path)) & " (tostr x)))").kind == lkNil
+    check readFile(path) == "3"
+    removeFile(path)
+
+    let env = createGlobalEnv()
+    check run("(for [x in []] (print x))", env).kind == lkNil
+    check run("(for [x in [1, 2]] (x * 2))", env).kind == lkNil
+    let error = errorOf("x", env)
+    check error != nil
+    check error.msg.contains("símbolo no definido: 'x'")
+
+    let typeError = errorOf("(for [x in 5] x)")
+    check typeError != nil
+    check typeError.msg.contains("'for' esperaba una lista")
+
+  test "map y filter devuelven listas nuevas":
+    check repr(run("(map (fn (x) (x * 2)) [1, 2, 3])")) == "[2, 4, 6]"
+    check repr(run("(filter (fn (x) (x > 3)) [1, 2, 3, 4, 5])")) == "[4, 5]"
+    check repr(run("(map tostr [1, 2])")) == "[\"1\", \"2\"]"
+    check repr(run("(let factor: 3) (map (fn (x) (x * factor)) [1, 2, 3])")) == "[3, 6, 9]"
+
+    let env = createGlobalEnv()
+    check repr(run("(let numeros: [1, 2, 3]) (let dobles: (map (fn (x) (x * 2)) numeros)) dobles", env)) == "[2, 4, 6]"
+    check repr(get(env, "numeros")) == "[1, 2, 3]"
+    check repr(run("(let pares: (filter (fn (x) ((x % 2) == 0)) numeros)) pares", env)) == "[2]"
+    check repr(get(env, "numeros")) == "[1, 2, 3]"
+
+  test "errores de map y filter":
+    var error = errorOf("(map 1 [1, 2])")
+    check error != nil
+    check error.msg.contains("map: se esperaba una función")
+
+    error = errorOf("(filter (fn (x) x) [1, 2])")
+    check error != nil
+    check error.msg.contains("filter: se esperaba un bool")
+
+    error = errorOf("(map (fn (x) x) 5)")
+    check error != nil
+    check error.msg.contains("map: se esperaba una lista")
