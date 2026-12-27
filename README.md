@@ -306,6 +306,10 @@ REPL imprime el valor de cada expresión que no sea `nil`.
 nimble test
 ```
 
+La explicación de cada suite, el conteo y una salida real de consola están en
+[doc/testing.md](doc/testing.md). La gramática y la semántica están en
+[doc/grammar.md](doc/grammar.md).
+
 ## Licencia
 
 MIT.
