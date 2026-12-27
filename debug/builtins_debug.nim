@@ -17,6 +17,8 @@ proc debugBuiltins*() =
   echo "(/ 7.0 2) -> ", call("/", newFloat(7.0), newInt(2))
   echo "(strlen \"Lenga\") -> ", call("strlen", newStr("Lenga"))
   echo "(tostr 42) -> ", call("tostr", newInt(42))
+  echo "(toint \"42\") -> ", call("toint", newStr("42"))
+  echo "(tofloat \"3.5\") -> ", call("tofloat", newStr("3.5"))
 
   let numbers = call("list", newInt(1), newInt(2), newInt(3))
   echo "(len [1, 2, 3]) -> ", call("len", numbers)

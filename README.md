@@ -213,6 +213,12 @@ La biblioteca es mínima y está disponible en el entorno global:
   línea. Devuelve `nil`.
 - `strlen(texto)`: largo de un string.
 - `tostr(valor)`: convierte un valor a string.
+- `input(prompt)`: escribe el prompt sin salto de línea, lee una línea de la
+  entrada estándar y la devuelve como string (sin el salto de línea). Devuelve
+  `nil` al final de la entrada.
+- `toint(texto)`: convierte un string a entero; error si no es un entero válido.
+- `tofloat(texto)`: convierte un string a flotante; error si no es un número
+  válido.
 - `readfile(ruta)`: lee el contenido completo de un archivo.
 - `writefile(ruta, texto)`: escribe texto en un archivo.
 - `first(lista)`: primer elemento; `nil` si está vacía.

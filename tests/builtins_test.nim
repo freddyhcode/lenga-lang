@@ -90,6 +90,25 @@ suite "builtins":
     check call("readfile", newStr(path)).sVal == "contenido"
     removeFile(path)
 
+  test "toint y tofloat convierten strings":
+    check call("toint", newStr("42")).iVal == 42
+    check call("toint", newStr("-7")).iVal == -7
+    check call("tofloat", newStr("3.5")).fVal == 3.5
+    check call("tofloat", newStr("2")).fVal == 2.0
+    check call("tofloat", newStr("-0.25")).fVal == -0.25
+    expect LengaError:
+      discard call("toint", newStr("abc"))
+    expect LengaError:
+      discard call("tofloat", newStr("abc"))
+    expect LengaError:
+      discard call("toint", newInt(42))
+
+  test "input valida sus argumentos":
+    expect LengaError:
+      discard call("input")
+    expect LengaError:
+      discard call("input", newInt(1))
+
   test "el entorno global define las funciones integradas":
     let global = createGlobalEnv()
     let plus = get(global, "+")

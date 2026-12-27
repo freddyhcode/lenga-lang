@@ -1,4 +1,5 @@
 import std/tables
+import std/strutils
 import ast
 import env
 import errors
@@ -289,6 +290,35 @@ proc builtinPrint(args: seq[Lval]): Lval =
   echo text
   return newNil()
 
+# Muestra un prompt y lee una línea de la entrada estándar (nil al final)
+proc builtinInput(args: seq[Lval]): Lval =
+  requireArity("input", args, 1)
+  requireString("input", args[0])
+  stdout.write(args[0].sVal)
+  flushFile(stdout)
+  var line = ""
+  if not stdin.readLine(line):
+    return newNil()
+  return newStr(line)
+
+# Convierte un string a entero
+proc builtinToInt(args: seq[Lval]): Lval =
+  requireArity("toint", args, 1)
+  requireString("toint", args[0])
+  try:
+    return newInt(int64(parseInt(args[0].sVal)))
+  except ValueError:
+    raise newLengaError("toint: no se pudo convertir '" & args[0].sVal & "' a entero")
+
+# Convierte un string a flotante
+proc builtinToFloat(args: seq[Lval]): Lval =
+  requireArity("tofloat", args, 1)
+  requireString("tofloat", args[0])
+  try:
+    return newFloat(parseFloat(args[0].sVal))
+  except ValueError:
+    raise newLengaError("tofloat: no se pudo convertir '" & args[0].sVal & "' a número")
+
 # Lee el contenido completo de un archivo
 proc builtinReadFile(args: seq[Lval]): Lval =
   requireArity("readfile", args, 1)
@@ -336,6 +366,9 @@ proc registerCoreBuiltins() =
   registerBuiltin("strlen", builtinStrlen)
   registerBuiltin("tostr", builtinTostr)
   registerBuiltin("print", builtinPrint)
+  registerBuiltin("input", builtinInput)
+  registerBuiltin("toint", builtinToInt)
+  registerBuiltin("tofloat", builtinToFloat)
   registerBuiltin("readfile", builtinReadFile)
   registerBuiltin("writefile", builtinWriteFile)
 
