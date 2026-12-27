@@ -12,9 +12,9 @@ proc run(source: string, env: Env = nil): Lval =
   let scope = if env == nil: createGlobalEnv() else: env
   return evalProgram(parseProgram(tokenize(source)), scope)
 
-proc errorOf(source: string): ref LengaError =
+proc errorOf(source: string, env: Env = nil): ref LengaError =
   try:
-    discard run(source)
+    discard run(source, env)
   except LengaError as error:
     return newLengaError(error.msg, error.line, error.column)
   return nil
@@ -86,3 +86,84 @@ suite "eval":
     check error.msg.contains("no se puede redefinir 'x'")
     check error.line == 1
     check error.column == 17
+
+  test "fn anónima se evalúa y se llama":
+    check run("((fn (x) (* x x)) 5)").iVal == 25
+
+    let fnValue = run("(fn (x) (* x x))")
+    check fnValue.kind == lkLambda
+    check fnValue.params.len == 1
+    check fnValue.params[0] == "x"
+
+  test "fn con nombre define y permite recursión":
+    let env = createGlobalEnv()
+    let fnValue = run("(fn factorial (n) (if (n <= 1) 1 (n * (factorial (n - 1)))))", env)
+    check fnValue.kind == lkLambda
+    check fnValue.name == "factorial"
+    check get(env, "factorial").kind == lkLambda
+    check run("(factorial 5)", env).iVal == 120
+    check run("(factorial 1)", env).iVal == 1
+
+  test "closures capturan el entorno donde nacen":
+    let env = createGlobalEnv()
+    check run("(let crear: (fn (factor) (fn (x) (x * factor))))", env).kind == lkLambda
+    check run("(let doble: (crear 2)) (let triple: (crear 3)) (doble 21)", env).iVal == 42
+    check run("(triple 10)", env).iVal == 30
+    check run("(doble 10)", env).iVal == 20
+
+  test "parámetros y locales no escapan de la función":
+    let env = createGlobalEnv()
+    define(env, "x", newInt(10))
+    check run("((fn (x) (x * 2)) 5)", env).iVal == 10
+    check run("x", env).iVal == 10
+    check run("((fn (x) (let y: (x + 1)) y) 5)").iVal == 6
+
+    let error = errorOf("((fn (x) (let y: (x + 1)) y) 5) y", env)
+    check error != nil
+    check error.msg.contains("símbolo no definido: 'y'")
+
+  test "fn con varias expresiones devuelve la última":
+    check run("((fn (x) (let y: (x * 2)) (y + 1)) 5)").iVal == 11
+
+  test "do evalúa en orden y tiene scope propio":
+    check run("(do (let x: 1) (let y: (x + 2)) (x + y))").iVal == 4
+
+    let env = createGlobalEnv()
+    check run("(do (let x: 1) x)", env).iVal == 1
+    let error = errorOf("x", env)
+    check error != nil
+    check error.msg.contains("símbolo no definido: 'x'")
+
+  test "let estructurado evalúa bindings en orden":
+    check run("(let [a: 1, b: (a + 10)] (a + b))").iVal == 12
+    check run("(let [a: 1, b: (a + 1)] (let c: (b * 2)) c)").iVal == 4
+
+    let env = createGlobalEnv()
+    define(env, "a", newInt(100))
+    check run("(let [a: 1, b: (a + 1)] (a + b))", env).iVal == 3
+    check get(env, "a").iVal == 100
+
+  test "if elige una sola rama y exige condición bool":
+    check run("(if (2 < 3) \"si\" \"no\")").sVal == "si"
+    check run("(if (2 > 3) \"si\" \"no\")").sVal == "no"
+    check run("(if false 1)").kind == lkNil
+    check run("(if true 1)").iVal == 1
+    check run("(if true 1 (/ 1 0))").iVal == 1
+    check run("(if false (/ 1 0) 2)").iVal == 2
+
+    let error = errorOf("(if 1 2 3)")
+    check error != nil
+    check error.msg.contains("la condición de 'if' debe ser bool")
+
+  test "errores de funciones":
+    var error = errorOf("((fn (x, y) (x + y)) 1)")
+    check error != nil
+    check error.msg.contains("esperaba 2 argumentos, pero llegaron 1")
+
+    error = errorOf("(fn f (x) x) (fn f (x) x)")
+    check error != nil
+    check error.msg.contains("no se puede redefinir 'f'")
+
+    error = errorOf("(let [a: 1, a: 2] a)")
+    check error != nil
+    check error.msg.contains("no se puede redefinir 'a'")

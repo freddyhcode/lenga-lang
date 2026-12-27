@@ -5,16 +5,27 @@ import ../src/lenga/env
 import ../src/lenga/builtins
 import ../src/lenga/eval
 
+proc run(source: string, env: Env): Lval =
+  return evalProgram(parseProgram(tokenize(source)), env)
+
 proc debugEval*() =
   echo "Debug eval:"
   echo ""
 
   let env = createGlobalEnv()
-  let source = "(let x: 6) (print \"Resultado: \" (x * 7))"
-  echo "  source: ", source
+
+  let basic = "(let x: 6) (print \"Resultado: \" (x * 7))"
+  echo "  source: ", basic
+  discard run(basic, env)
+  echo "  x = ", lookup(env, "x")
   echo ""
 
-  let program = parseProgram(tokenize(source))
-  discard evalProgram(program, env)
+  let factorial = "(fn factorial (n) (if (n <= 1) 1 (n * (factorial (n - 1)))))"
+  echo "  source: ", factorial
+  discard run(factorial, env)
+  echo "  (factorial 5) = ", run("(factorial 5)", env)
+  echo ""
 
-  echo "  x = ", lookup(env, "x")
+  let closure = "(let crear: (fn (factor) (fn (x) (x * factor)))) (let doble: (crear 2)) (doble 21)"
+  echo "  source: ", closure
+  echo "  resultado = ", run(closure, env)
