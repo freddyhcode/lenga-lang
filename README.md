@@ -17,9 +17,8 @@ Su extensión es `.len` y el repositorio del proyecto es
 
 ## Estado
 
-Versión en desarrollo (`0.1.0-dev`). El intérprete ya ejecuta programas `.len`,
-tiene CLI y REPL interactivo; las secciones de uso y REPL muestran salidas
-reales de consola.
+Versión `0.1.0`. El intérprete ejecuta programas `.len`, tiene CLI y REPL
+interactivo; las secciones de uso y REPL muestran salidas reales de consola.
 
 - [x] Tokens y lexer
 - [x] AST y parser
@@ -254,7 +253,7 @@ La biblioteca es mínima y está disponible en el entorno global:
 ```console
 $ nimble release
 $ lenga --version
-lenga Versión 0.1.0-dev [windows: amd64]
+lenga Versión 0.1.0 [windows: amd64]
 Compilado: 2026-12-27
 Copyright (c) 2026 freddyhcode
 
@@ -289,7 +288,7 @@ Token(kind: tkRParen, value: ")", line: 1, column: 11)
 
 ```console
 $ lenga
-Lenga 0.1.0-dev — escribe (exit) o pulsa Ctrl+C para salir
+Lenga 0.1.0 — escribe (exit) o pulsa Ctrl+C para salir
 lenga> (let x: 6)
 6
 lenga> (x * 7)

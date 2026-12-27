@@ -110,7 +110,7 @@ Resultado: 42
 [Suite] cli
   [OK] executeSource evalúa código
   [OK] executeSource propaga errores de Lenga
-lenga Versión 0.1.0-dev [windows: amd64]
+lenga Versión 0.1.0 [windows: amd64]
 Compilado: 2026-12-27
 Copyright (c) 2026 freddyhcode
 
@@ -125,7 +125,7 @@ Uso:
   lenga -e "código"            Ejecuta código directamente
   lenga --help                 Muestra esta ayuda
   lenga --version              Muestra la versión
-lenga Versión 0.1.0-dev [windows: amd64]
+lenga Versión 0.1.0 [windows: amd64]
 Compilado: 2026-12-27
 Copyright (c) 2026 freddyhcode
 

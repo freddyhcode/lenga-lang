@@ -42,14 +42,14 @@ suite "acceptance":
     ensureBinary()
     let version = runLenga(["--version"])
     check version.exitCode == 0
-    check version.output.contains("lenga Versión 0.1.0-dev [")
+    check version.output.contains("lenga Versión 0.1.0 [")
     check version.output.contains("Compilado: ")
     check version.output.contains("Copyright (c) 2026 freddyhcode")
     check version.output.contains("lenguaje funcional e inmutable escrito en Nim")
 
     let help = runLenga(["--help"])
     check help.exitCode == 0
-    check help.output.contains("lenga Versión 0.1.0-dev [")
+    check help.output.contains("lenga Versión 0.1.0 [")
     check help.output.contains("Copyright (c) 2026 freddyhcode")
     check help.output.contains("Uso:")
     check help.output.contains("lenga archivo.len")
@@ -131,7 +131,7 @@ suite "acceptance":
   test "repl usa un solo prompt, continúa líneas y conserva el entorno":
     let sesion = runLenga([], "(let x: 6)\n(x * 7)\n(do\n  (let a: 10)\n  (a + 5))\n(print \"Hola, \" \"Lenga\")\n(exit)\n")
     check sesion.exitCode == 0
-    check sesion.output.contains("Lenga 0.1.0-dev — escribe (exit) o pulsa Ctrl+C para salir")
+    check sesion.output.contains("Lenga 0.1.0 — escribe (exit) o pulsa Ctrl+C para salir")
     check sesion.output.contains("lenga> 6\n")
     check sesion.output.contains("lenga> 42\n")
     check sesion.output.contains("lenga> lenga> lenga> 15\n")
