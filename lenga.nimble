@@ -28,4 +28,6 @@ task test, "Ejecuta todas las pruebas":
   exec "nim c -r --hints:off tests/env_test.nim"
   exec "nim c -r --hints:off tests/builtins_test.nim"
   exec "nim c -r --hints:off tests/eval_test.nim"
+  exec "nim c -r --hints:off tests/repl_test.nim"
+  exec "nim c -r --hints:off tests/cli_test.nim"
 

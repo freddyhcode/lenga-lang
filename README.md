@@ -9,18 +9,21 @@ Su extensión es `.len` y el repositorio del proyecto es
 
 ## Estado
 
-Versión en desarrollo (`0.1.0-dev`). Todavía no hay un intérprete ejecutable:
-los ejemplos de este README describen el Lenga objetivo y se irán activando a
-medida que avance la implementación.
+Versión en desarrollo (`0.1.0-dev`). El intérprete ya ejecuta programas `.len`,
+tiene CLI y REPL interactivo; las secciones de uso y REPL muestran salidas
+reales de consola.
 
 - [x] Tokens y lexer
 - [x] AST y parser
 - [x] Entorno, evaluador y closures
 - [x] Biblioteca estándar
-- [ ] CLI y REPL
+- [x] CLI y REPL
 - [ ] Ejemplos y pruebas de aceptación
 
 ## Sintaxis
+
+La gramática formal (EBNF) y las notas de semántica están en
+[doc/grammar.md](doc/grammar.md).
 
 ### Comentarios
 
@@ -234,25 +237,52 @@ La biblioteca es mínima y está disponible en el entorno global:
 
 ## Uso
 
-```bash
-nimble release
-lenga archivo.len
-lenga archivo.len --tokens
-lenga archivo.len --ast
-lenga archivo.len --check
-lenga -e "(print \"hola\")"
-lenga --help
-lenga --version
+```console
+$ nimble release
+$ lenga --version
+Lenga 0.1.0-dev
+$ lenga -e "(print (2 + 3))"
+5
+$ lenga -e "(10 + 5 * 2)" --ast
+(+ 10 (* 5 2))
+$ lenga -e "(print (2 + 3))" --check
+Sintaxis válida.
+$ lenga archivo.len
+$ lenga archivo.len --tokens
+$ lenga archivo.len --ast
+$ lenga archivo.len --check
+$ lenga --help
+```
+
+En Windows el binario queda en `bin\lenga.exe`. Los flags `--tokens`, `--ast`
+y `--check` también se pueden combinar con `-e`. Ejemplo real de `--tokens`:
+
+```console
+$ lenga -e "(let x: 10)" --tokens
+Token(kind: tkLParen, value: "(", line: 1, column: 1)
+Token(kind: tkLet, value: "let", line: 1, column: 2)
+Token(kind: tkSymbol, value: "x", line: 1, column: 6)
+Token(kind: tkColon, value: ":", line: 1, column: 7)
+Token(kind: tkInt, value: "10", line: 1, column: 9)
+Token(kind: tkRParen, value: ")", line: 1, column: 11)
 ```
 
 ## REPL
 
-```bash
-lenga
+```console
+$ lenga
+Lenga 0.1.0-dev — escribe (exit) o pulsa Ctrl+D para salir
+lenga> (let x: 6)
+6
+lenga> (x * 7)
+42
+lenga> (print "Hola, " "Lenga")
+Hola, Lenga
+lenga> (exit)
 ```
 
 Entra con el prompt `lenga>`. La continuación de línea usa `... `. Para salir:
-`(exit)` o Ctrl+D.
+`(exit)` o Ctrl+D. El REPL imprime el valor de cada expresión que no sea `nil`.
 
 ## Tests
 
