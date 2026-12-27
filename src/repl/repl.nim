@@ -43,14 +43,13 @@ proc isComplete*(source: string): bool =
 
 # Inicia el REPL interactivo de Lenga
 proc runRepl*() =
-  echo "Lenga " & LengaVersion & " — escribe (exit) o pulsa Ctrl+D para salir"
+  echo "Lenga " & LengaVersion & " — escribe (exit) o pulsa Ctrl+C para salir"
 
   let env = createGlobalEnv()
   var buffer = ""
-  var continuation = false
 
   while true:
-    stdout.write(if continuation: "... " else: "lenga> ")
+    stdout.write("lenga> ")
     flushFile(stdout)
 
     var line = ""
@@ -64,16 +63,13 @@ proc runRepl*() =
 
     if buffer.strip().len == 0:
       buffer = ""
-      continuation = false
       continue
 
     if not isComplete(buffer):
-      continuation = true
       continue
 
     let input = buffer.strip()
     buffer = ""
-    continuation = false
 
     if input == "(exit)":
       break

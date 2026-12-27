@@ -277,7 +277,7 @@ Token(kind: tkRParen, value: ")", line: 1, column: 11)
 
 ```console
 $ lenga
-Lenga 0.1.0-dev — escribe (exit) o pulsa Ctrl+D para salir
+Lenga 0.1.0-dev — escribe (exit) o pulsa Ctrl+C para salir
 lenga> (let x: 6)
 6
 lenga> (x * 7)
@@ -287,8 +287,18 @@ Hola, Lenga
 lenga> (exit)
 ```
 
-Entra con el prompt `lenga>`. La continuación de línea usa `... `. Para salir:
-`(exit)` o Ctrl+D. El REPL imprime el valor de cada expresión que no sea `nil`.
+Entra con el prompt `lenga>`, que se repite también en las líneas de
+continuación cuando una expresión queda abierta:
+
+```console
+lenga> (do
+lenga>   (let a: 10)
+lenga>   (a + 5))
+15
+```
+
+Para salir: `(exit)` o Ctrl+C (en Unix, también Ctrl+D o fin de entrada). El
+REPL imprime el valor de cada expresión que no sea `nil`.
 
 ## Tests
 
