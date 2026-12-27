@@ -7,6 +7,14 @@ son inmutables y las funciones son valores de primera clase.
 Su extensión es `.len` y el repositorio del proyecto es
 [github.com/freddyhcode/lenga-lang](https://github.com/freddyhcode/lenga-lang).
 
+> **Nota del desarrollador:** Lenga es un lenguaje de práctica, creado para
+> experimentar con el diseño de un Lisp minimalista de sintaxis propia. Su
+> objetivo es didáctico y exploratorio: no está pensado para seguir creciendo ni
+> para usarse en producción. La idea es jugar con la gramática, la semántica y
+> las distintas formas de expresar un mismo programa sin las ataduras de un
+> lenguaje real. Por eso su alcance queda deliberadamente pequeño y congelado en
+> esta versión.
+
 ## Estado
 
 Versión en desarrollo (`0.1.0-dev`). El intérprete ya ejecuta programas `.len`,
